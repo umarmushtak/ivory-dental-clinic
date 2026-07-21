@@ -1,0 +1,176 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-ivory: var(--ivory);
+  --color-whatsapp: var(--whatsapp);
+  --font-serif: var(--font-serif-var), 'Cormorant Garamond', Georgia, serif;
+  --font-sans: var(--font-sans-var), 'Inter', system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  color-scheme: dark;
+  --background: oklch(0.16 0.012 75);
+  --foreground: oklch(0.92 0.02 85);
+  --card: oklch(0.19 0.014 75);
+  --card-foreground: oklch(0.92 0.02 85);
+  --popover: oklch(0.19 0.014 75);
+  --popover-foreground: oklch(0.92 0.02 85);
+  --primary: oklch(0.75 0.1 85);
+  --primary-foreground: oklch(0.16 0.012 75);
+  --secondary: oklch(0.24 0.016 75);
+  --secondary-foreground: oklch(0.92 0.02 85);
+  --muted: oklch(0.24 0.016 75);
+  --muted-foreground: oklch(0.66 0.03 82);
+  --accent: oklch(0.75 0.1 85);
+  --accent-foreground: oklch(0.16 0.012 75);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.02 85 / 14%);
+  --input: oklch(0.92 0.02 85 / 16%);
+  --ring: oklch(0.75 0.1 85);
+  --radius: 0.25rem;
+  --gold: oklch(0.75 0.1 85);
+  --gold-soft: oklch(0.82 0.07 88);
+  --ivory: oklch(0.94 0.02 88);
+  --whatsapp: oklch(0.72 0.19 148);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* Scroll reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 {
+  transition-delay: 0.12s;
+}
+.reveal-delay-2 {
+  transition-delay: 0.24s;
+}
+.reveal-delay-3 {
+  transition-delay: 0.36s;
+}
+.reveal-delay-4 {
+  transition-delay: 0.48s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Slow Ken Burns drift for hero imagery */
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+.animate-slow-zoom {
+  animation: slow-zoom 18s ease-out forwards;
+}
+
+/* Testimonial fade */
+@keyframes testimonial-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-testimonial-in {
+  animation: testimonial-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ─────────────────────────────────────────────
+   3rd Animation — Word-by-word scroll stagger
+   Each .scroll-word clips its inner span.
+   When .scroll-word--visible is added to the
+   PARENT element via JS, every .scroll-word-inner
+   slides up from below.
+───────────────────────────────────────────── */
+.scroll-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: inherit;
+}
+
+.scroll-word-inner {
+  display: inline-block;
+  transform: translateY(105%);
+  opacity: 0;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+/* Triggered when JS adds --visible class to the word span itself */
+.scroll-word--visible .scroll-word-inner {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-word-inner {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+}
