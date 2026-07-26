@@ -81,12 +81,14 @@ export function TeamGrid() {
             const dimmed = active !== null && !isActive
             return (
               <Reveal key={member.name} delay={(i % 4) as 0 | 1 | 2 | 3}>
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onMouseEnter={() => setActive(i)}
                   onMouseLeave={() => setActive(null)}
                   onClick={() => setActive(isActive ? null : i)}
-                  className={`group relative block w-full overflow-hidden text-left rounded-lg transition-all duration-500 ${
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActive(isActive ? null : i) } }}
+                  className={`group relative block w-full overflow-hidden text-left rounded-lg transition-all duration-500 cursor-pointer ${
                     isActive
                       ? 'z-10 scale-[1.02] border border-gold shadow-[0_0_30px_-8px] shadow-gold/30'
                       : 'border border-ivory/10'
@@ -117,7 +119,7 @@ export function TeamGrid() {
                       />
                     </div>
                   </div>
-                </button>
+                </div>
               </Reveal>
             )
           })}

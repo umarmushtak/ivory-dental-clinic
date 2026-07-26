@@ -75,6 +75,16 @@
   }
 }
 
+/* Hero text readability on mobile video background */
+.hero-mobile-text {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7), 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 768px) {
+  .hero-mobile-text {
+    text-shadow: none;
+  }
+}
+
 /* Scroll reveal animations */
 .reveal {
   opacity: 0;
@@ -122,6 +132,19 @@
   animation: slow-zoom 18s ease-out forwards;
 }
 
+/* Floating animation for tooth sculpture and art elements */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.02);
+  }
+}
+.animate-float {
+  animation: float 7s ease-in-out infinite;
+}
+
 /* Testimonial fade */
 @keyframes testimonial-in {
   from {
@@ -136,6 +159,7 @@
 .animate-testimonial-in {
   animation: testimonial-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
 
 /* ─────────────────────────────────────────────
    3rd Animation — Word-by-word scroll stagger

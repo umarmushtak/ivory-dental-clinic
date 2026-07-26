@@ -3,28 +3,47 @@ import { ScrollText } from './scroll-text'
 
 export function Hero({ onOpenBooking }: { onOpenBooking?: () => void }) {
   return (
-    <section id="home" className="relative flex min-h-[100dvh] items-center overflow-hidden py-16 sm:py-20 md:py-0">
-      {/* ── Video Background ── */}
-      <div className="absolute inset-0">
+    <section id="home" className="relative flex min-h-[100dvh] items-center overflow-hidden py-20 md:py-0">
+      {/* ── Video Background: Mobile (< md) ── */}
+      <div className="absolute inset-0 md:hidden">
         <video
           autoPlay
           loop
           muted
           playsInline
-          className="animate-slow-zoom h-full w-full object-cover object-center"
+          className="h-full w-full object-cover object-center opacity-50"
+          aria-hidden="true"
+        >
+          <source src="/images/hero-mobile.mp4" type="video/mp4" />
+        </video>
+
+        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/50 to-background/90" />
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-background to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-background/80 to-transparent" />
+      </div>
+
+      {/* ── Video Background: Desktop (md+) ── */}
+      <div className="absolute inset-0 hidden md:block">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="animate-slow-zoom h-full w-full object-cover object-center opacity-60"
           aria-hidden="true"
         >
           <source src="/images/hero-video.mp4" type="video/mp4" />
         </video>
 
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/30 sm:via-background/75 sm:to-background/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent" />
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background/60 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background/70 to-transparent" />
       </div>
 
-      {/* ── Hero Content ── */}
+      {/* ── Hero Content Container ── */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 md:px-10">
-        <div className="max-w-xl pt-16 sm:pt-24">
+        <div className="hero-mobile-text flex min-h-[60dvh] flex-col justify-center pt-16 md:pt-24 pb-10 md:max-w-[55%]">
+          
           <Reveal>
             <p className="mb-4 text-[10px] uppercase tracking-[0.35em] text-gold sm:mb-6 sm:text-[11px] sm:tracking-[0.4em]">
               Where craft meets timeless care
@@ -34,7 +53,7 @@ export function Hero({ onOpenBooking }: { onOpenBooking?: () => void }) {
           {/* Word-by-word curtain reveal on hero heading with responsive sizing */}
           <ScrollText
             tag="h1"
-            className="font-serif text-4xl leading-[1.05] text-ivory sm:text-6xl sm:leading-[0.95] md:text-8xl"
+            className="font-serif text-4xl leading-[1.05] text-ivory sm:text-6xl sm:leading-[0.95] md:text-7xl lg:text-8xl"
             staggerMs={70}
             baseDelayMs={200}
           >
@@ -42,7 +61,7 @@ export function Hero({ onOpenBooking }: { onOpenBooking?: () => void }) {
           </ScrollText>
 
           <Reveal delay={2}>
-            <p className="mt-5 max-w-md text-xs leading-relaxed text-muted-foreground sm:mt-7 sm:text-sm">
+            <p className="mt-5 max-w-md text-xs leading-relaxed text-ivory/70 md:text-muted-foreground sm:mt-7 sm:text-sm">
               Like kintsugi &mdash; the art of golden repair &mdash; we don&apos;t just fix
               teeth. We restore them into something more beautiful than before.
             </p>
@@ -59,12 +78,13 @@ export function Hero({ onOpenBooking }: { onOpenBooking?: () => void }) {
               </button>
               <a
                 href="#services"
-                className="text-[10px] uppercase tracking-[0.25em] text-ivory/60 transition-colors duration-300 hover:text-gold sm:text-[11px]"
+                className="text-[10px] uppercase tracking-[0.25em] text-ivory/80 md:text-ivory/60 transition-colors duration-300 hover:text-gold sm:text-[11px]"
               >
                 Explore More
               </a>
             </div>
           </Reveal>
+
         </div>
       </div>
 
@@ -75,4 +95,5 @@ export function Hero({ onOpenBooking }: { onOpenBooking?: () => void }) {
     </section>
   )
 }
+
 
