@@ -84,7 +84,7 @@ export function Services({ onOpenBooking }: { onOpenBooking?: (service: string) 
   const svc = services[active]
 
   return (
-    <section id="services" className="relative bg-background py-28 md:py-36">
+    <section id="services" className="relative bg-background py-20 md:py-36">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         {/* Header */}
         <Reveal>
@@ -94,14 +94,14 @@ export function Services({ onOpenBooking }: { onOpenBooking?: (service: string) 
         </Reveal>
         <ScrollText
           tag="h2"
-          className="mt-4 text-center font-serif text-4xl font-light text-ivory md:text-5xl"
+          className="mt-4 text-center font-serif text-3xl font-light text-ivory sm:text-4xl md:text-5xl"
           staggerMs={65}
           baseDelayMs={80}
         >
           Bespoke Dental Services
         </ScrollText>
         <Reveal delay={2}>
-          <p className="mx-auto mt-4 max-w-xl text-center text-sm leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-xl text-center text-xs sm:text-sm leading-relaxed text-muted-foreground">
             Every treatment plan is tailored to your anatomy, your goals, and
             your life — engineered with the finest materials and digital
             precision.
@@ -110,16 +110,16 @@ export function Services({ onOpenBooking }: { onOpenBooking?: (service: string) 
 
         {/* Tab Strip */}
         <Reveal delay={3}>
-          <div className="mt-12 flex flex-wrap justify-center gap-2">
+          <div className="mt-10 flex overflow-x-auto gap-2 pb-2 no-scrollbar sm:flex-wrap sm:justify-center">
             {services.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setActive(i)}
-                className={`rounded-sm border px-5 py-2 text-[10px] uppercase tracking-[0.25em] transition-all duration-300 ${
+                className={`shrink-0 rounded-sm border px-4 py-2 text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.25em] transition-all duration-300 ${
                   active === i
-                    ? 'border-gold bg-gold/10 text-gold'
-                    : 'border-ivory/20 text-ivory/50 hover:border-gold/40 hover:text-ivory/80'
+                    ? 'border-gold bg-gold/10 text-gold font-medium'
+                    : 'border-ivory/20 text-ivory/60 hover:border-gold/40 hover:text-ivory/90'
                 }`}
               >
                 {s.label}
@@ -129,9 +129,9 @@ export function Services({ onOpenBooking }: { onOpenBooking?: (service: string) 
         </Reveal>
 
         {/* Active Service Display */}
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 md:items-center" key={svc.id}>
+        <div className="mt-8 sm:mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 md:items-center" key={svc.id}>
           {/* Image */}
-          <div className="relative aspect-[4/3] overflow-hidden">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-lg sm:rounded-none">
             <img
               src={svc.img}
               alt={svc.title}
@@ -142,20 +142,20 @@ export function Services({ onOpenBooking }: { onOpenBooking?: (service: string) 
 
           {/* Info */}
           <div className="animate-testimonial-in flex flex-col justify-center">
-            <p className="text-[10px] uppercase tracking-[0.4em] text-gold">
+            <p className="text-[10px] uppercase tracking-[0.4em] text-gold font-medium">
               {svc.detail}
             </p>
-            <h3 className="mt-4 font-serif text-4xl font-light text-ivory md:text-5xl">
+            <h3 className="mt-3 font-serif text-3xl font-light text-ivory sm:mt-4 sm:text-4xl md:text-5xl">
               {svc.title}
             </h3>
-            <div className="mt-5 h-px w-16 bg-gold/40" />
-            <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+            <div className="mt-4 h-px w-16 bg-gold/40 sm:mt-5" />
+            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-muted-foreground sm:mt-6">
               {svc.description}
             </p>
             <button
               type="button"
               onClick={() => onOpenBooking?.(svc.title)}
-              className="mt-10 inline-block self-start border border-gold/60 px-7 py-3 text-[10px] uppercase tracking-[0.3em] text-gold transition-all duration-300 hover:bg-gold hover:text-primary-foreground"
+              className="mt-8 sm:mt-10 inline-block self-start border border-gold/60 px-7 py-3 text-[10px] uppercase tracking-[0.3em] text-gold transition-all duration-300 hover:bg-gold hover:text-primary-foreground"
             >
               Book This Treatment
             </button>
@@ -163,5 +163,6 @@ export function Services({ onOpenBooking }: { onOpenBooking?: (service: string) 
         </div>
       </div>
     </section>
+
   )
 }

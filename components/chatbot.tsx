@@ -716,13 +716,13 @@ export function Chatbot() {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Chat with IVORY AI Concierge"
-        className="group fixed bottom-6 right-20 z-50 flex h-12 w-12 items-center justify-center rounded-full shadow-[0_4px_25px_rgba(212,175,55,0.5)] transition-all duration-300 hover:scale-110"
+        className="group fixed bottom-4 right-16 z-50 flex h-11 w-11 items-center justify-center rounded-full shadow-[0_4px_25px_rgba(212,175,55,0.5)] transition-all duration-300 hover:scale-110 sm:bottom-6 sm:right-20 sm:h-12 sm:w-12"
         style={{ background: 'linear-gradient(135deg, #f5e49e 0%, #d4af37 50%, #aa820a 100%)' }}
       >
-        <Bot className="h-6 w-6 text-background" />
+        <Bot className="h-5 w-5 sm:h-6 sm:w-6 text-background" />
 
         {/* Hover Label */}
-        <span className="pointer-events-none absolute bottom-14 whitespace-nowrap rounded-md border border-gold/40 bg-background/95 px-3 py-1.5 text-[9px] font-medium tracking-[0.2em] text-gold uppercase opacity-0 shadow-lg backdrop-blur-md transition-all duration-300 group-hover:opacity-100">
+        <span className="pointer-events-none absolute bottom-14 whitespace-nowrap rounded-md border border-gold/40 bg-background/95 px-3 py-1.5 text-[9px] font-medium tracking-[0.2em] text-gold uppercase opacity-0 shadow-lg backdrop-blur-md transition-all duration-300 group-hover:opacity-100 hidden sm:block">
           AI Concierge
         </span>
 
@@ -735,7 +735,8 @@ export function Chatbot() {
 
       {/* ── Chatbot Modal ── */}
       {isOpen && (
-        <div className="fixed bottom-20 right-6 z-[95] flex h-[490px] max-h-[80vh] w-[350px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gold/40 bg-card/95 shadow-[0_20px_60px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-all">
+        <div className="fixed bottom-16 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-20 z-[95] flex h-[490px] max-h-[80vh] w-auto sm:w-[350px] flex-col overflow-hidden rounded-2xl border border-gold/40 bg-card/95 shadow-[0_20px_60px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-all">
+
           {/* Header */}
           <div className="flex items-center justify-between border-b border-gold/20 bg-background/90 px-4 py-3">
             <div className="flex items-center gap-2.5">

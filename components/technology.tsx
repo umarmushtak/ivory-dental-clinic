@@ -30,7 +30,7 @@ const technologies = [
 
 export function Technology() {
   return (
-    <section id="technology" className="relative overflow-hidden bg-background py-28 md:py-36">
+    <section id="technology" className="relative overflow-hidden bg-background py-20 md:py-36">
       {/* Decorative side rule */}
       <div className="pointer-events-none absolute inset-y-0 left-6 hidden w-px bg-gradient-to-b from-transparent via-gold/20 to-transparent md:block" />
       <div className="pointer-events-none absolute inset-y-0 right-6 hidden w-px bg-gradient-to-b from-transparent via-gold/20 to-transparent md:block" />
@@ -44,31 +44,31 @@ export function Technology() {
         </Reveal>
         <ScrollText
           tag="h2"
-          className="mt-4 text-center font-serif text-4xl font-light text-ivory md:text-5xl"
+          className="mt-4 text-center font-serif text-3xl font-light text-ivory sm:text-4xl md:text-5xl"
           staggerMs={65}
           baseDelayMs={80}
         >
           Where Science Meets Craft
         </ScrollText>
         <Reveal delay={2}>
-          <p className="mx-auto mt-4 max-w-xl text-center text-sm leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-xl text-center text-xs sm:text-sm leading-relaxed text-muted-foreground">
             We invest in the most advanced diagnostic and treatment technology so
             every outcome is predictable, precise, and beautiful.
           </p>
         </Reveal>
 
         {/* Technology Cards */}
-        <div className="mt-20 space-y-24">
+        <div className="mt-12 sm:mt-20 space-y-16 sm:space-y-24">
           {technologies.map((tech, i) => (
             <Reveal key={tech.id} delay={(i % 3) as 0 | 1 | 2}>
               <div
-                className={`grid grid-cols-1 items-center gap-12 md:grid-cols-2 ${
+                className={`grid grid-cols-1 items-center gap-6 sm:gap-12 md:grid-cols-2 ${
                   i % 2 !== 0 ? 'md:grid-flow-dense' : ''
                 }`}
               >
                 {/* Image */}
                 <div
-                  className={`relative aspect-[16/10] overflow-hidden border border-ivory/10 ${
+                  className={`relative aspect-[16/10] overflow-hidden border border-ivory/10 rounded-lg sm:rounded-none ${
                     i % 2 !== 0 ? 'md:col-start-2' : ''
                   }`}
                 >
@@ -86,11 +86,11 @@ export function Technology() {
                 {/* Content */}
                 <div className={i % 2 !== 0 ? 'md:col-start-1 md:row-start-1' : ''}>
                   <p className="text-[10px] uppercase tracking-[0.4em] text-gold">{tech.label}</p>
-                  <h3 className="mt-4 font-serif text-3xl font-light text-ivory md:text-4xl">
+                  <h3 className="mt-2 sm:mt-4 font-serif text-2xl sm:text-3xl font-light text-ivory md:text-4xl">
                     {tech.title}
                   </h3>
-                  <div className="mt-5 h-px w-12 bg-gold/40" />
-                  <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+                  <div className="mt-3 sm:mt-5 h-px w-12 bg-gold/40" />
+                  <p className="mt-4 sm:mt-6 text-xs sm:text-sm leading-relaxed text-muted-foreground">
                     {tech.description}
                   </p>
                 </div>
@@ -100,5 +100,6 @@ export function Technology() {
         </div>
       </div>
     </section>
+
   )
 }

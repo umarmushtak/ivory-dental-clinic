@@ -139,21 +139,22 @@
 
 /* ─────────────────────────────────────────────
    3rd Animation — Word-by-word scroll stagger
-   Each .scroll-word clips its inner span.
-   When .scroll-word--visible is added to the
-   PARENT element via JS, every .scroll-word-inner
-   slides up from below.
+   Each .scroll-word clips its inner span safely without cropping descenders.
 ───────────────────────────────────────────── */
 .scroll-word {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
   line-height: inherit;
+  padding-top: 0.12em;
+  padding-bottom: 0.22em;
+  margin-top: -0.12em;
+  margin-bottom: -0.22em;
 }
 
 .scroll-word-inner {
   display: inline-block;
-  transform: translateY(105%);
+  transform: translateY(115%);
   opacity: 0;
   transition:
     transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
@@ -167,6 +168,15 @@
   opacity: 1;
 }
 
+/* Utility to hide scrollbars while allowing touch scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scroll-word-inner {
     transform: none;
@@ -174,3 +184,4 @@
     transition: none;
   }
 }
+

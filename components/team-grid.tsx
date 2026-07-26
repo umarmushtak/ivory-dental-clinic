@@ -59,7 +59,7 @@ export function TeamGrid() {
   const [active, setActive] = useState<number | null>(null)
 
   return (
-    <section id="team" className="relative bg-background py-28 md:py-36">
+    <section id="team" className="relative bg-background py-20 md:py-36">
       <div className="mx-auto max-w-6xl px-6 md:px-10">
         <Reveal>
           <p className="text-center text-[10px] uppercase tracking-[0.4em] text-gold">
@@ -68,14 +68,14 @@ export function TeamGrid() {
         </Reveal>
         <ScrollText
           tag="h2"
-          className="mt-4 text-center font-serif text-4xl font-light text-ivory md:text-5xl"
+          className="mt-4 text-center font-serif text-3xl font-light text-ivory sm:text-4xl md:text-5xl"
           staggerMs={60}
           baseDelayMs={100}
         >
           The Whole Team Behind Your Smile
         </ScrollText>
 
-        <div className="mt-16 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
           {team.map((member, i) => {
             const isActive = active === i
             const dimmed = active !== null && !isActive
@@ -85,34 +85,33 @@ export function TeamGrid() {
                   type="button"
                   onMouseEnter={() => setActive(i)}
                   onMouseLeave={() => setActive(null)}
-                  onFocus={() => setActive(i)}
-                  onBlur={() => setActive(null)}
-                  className={`group relative block w-full overflow-hidden text-left transition-all duration-500 ${
+                  onClick={() => setActive(isActive ? null : i)}
+                  className={`group relative block w-full overflow-hidden text-left rounded-lg transition-all duration-500 ${
                     isActive
-                      ? 'z-10 scale-[1.04] border border-gold shadow-[0_0_40px_-8px] shadow-gold/30'
-                      : 'border border-transparent'
-                  } ${dimmed ? 'opacity-30' : 'opacity-100'}`}
+                      ? 'z-10 scale-[1.02] border border-gold shadow-[0_0_30px_-8px] shadow-gold/30'
+                      : 'border border-ivory/10'
+                  } ${dimmed ? 'opacity-40' : 'opacity-100'}`}
                 >
                   <div className="relative aspect-[3/4]">
                     <img
                       src={member.img || '/placeholder.svg'}
                       alt={`${member.name}, ${member.role} at IVORY`}
                       className={`h-full w-full object-cover transition-all duration-700 ${
-                        isActive ? 'brightness-110 saturate-100' : 'brightness-[0.35] saturate-50'
+                        isActive ? 'brightness-110 saturate-100' : 'brightness-[0.45] saturate-50'
                       }`}
                     />
                     <div
-                      className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/95 via-background/60 to-transparent p-4 pt-16 transition-opacity duration-500 ${
-                        isActive ? 'opacity-100' : 'opacity-80'
+                      className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/80 to-transparent p-3 sm:p-4 pt-12 transition-opacity duration-500 ${
+                        isActive ? 'opacity-100' : 'opacity-90'
                       }`}
                     >
-                      <p className="font-serif text-xl text-ivory">{member.name}</p>
-                      <p className="mt-1 text-[9px] uppercase tracking-[0.3em] text-gold">
+                      <p className="font-serif text-lg sm:text-xl text-ivory">{member.name}</p>
+                      <p className="mt-0.5 text-[8.5px] sm:text-[9px] uppercase tracking-[0.25em] text-gold font-medium">
                         {member.role}
                       </p>
                       <p
-                        className={`mt-2 overflow-hidden text-[11px] leading-relaxed text-ivory/70 transition-all duration-500 ${
-                          isActive ? 'max-h-24 opacity-100' : 'max-h-0 opacity-0'
+                        className={`mt-1.5 overflow-hidden text-[10px] sm:text-[11px] leading-relaxed text-ivory/80 transition-all duration-500 ${
+                          isActive ? 'max-h-28 opacity-100' : 'max-h-0 opacity-0'
                         }`}
                         dangerouslySetInnerHTML={{ __html: member.bio }}
                       />
@@ -125,5 +124,6 @@ export function TeamGrid() {
         </div>
       </div>
     </section>
+
   )
 }

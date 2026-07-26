@@ -6,10 +6,8 @@ import { useEffect, useRef } from 'react'
  * ScrollText — 3rd animation type
  *
  * Wraps each word in an overflow:hidden clip box. When the element enters
- * the viewport, each word's inner span slides up from 100% below with a
- * per-word stagger (default 55 ms). Creates a premium "curtain reveal" effect.
- *
- * Supports inline italic spans by splitting on spaces only (words are strings).
+ * the viewport, each word's inner span slides up from below with a
+ * per-word stagger (default 55 ms).
  */
 export function ScrollText({
   children,
@@ -32,26 +30,28 @@ export function ScrollText({
 
     const wordSpans = el.querySelectorAll<HTMLSpanElement>('.scroll-word')
 
+    const triggerReveal = () => {
+      wordSpans.forEach((span, i) => {
+        const inner = span.querySelector<HTMLSpanElement>('.scroll-word-inner')
+        if (inner) {
+          inner.style.transitionDelay = `${baseDelayMs + i * staggerMs}ms`
+        }
+        requestAnimationFrame(() => {
+          span.classList.add('scroll-word--visible')
+        })
+      })
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            wordSpans.forEach((span, i) => {
-              // Stagger each word by setting its transition-delay, then add visible class
-              const inner = span.querySelector<HTMLSpanElement>('.scroll-word-inner')
-              if (inner) {
-                inner.style.transitionDelay = `${baseDelayMs + i * staggerMs}ms`
-              }
-              // Small rAF so the delay is applied before class flip
-              requestAnimationFrame(() => {
-                span.classList.add('scroll-word--visible')
-              })
-            })
+            triggerReveal()
             observer.unobserve(entry.target)
           }
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.05 },
     )
 
     observer.observe(el)
@@ -73,3 +73,4 @@ export function ScrollText({
     </Tag>
   )
 }
+

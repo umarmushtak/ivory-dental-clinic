@@ -26,8 +26,9 @@ export function SiteFooter({ onOpenBooking }: { onOpenBooking?: () => void }) {
       {/* Top gold rule */}
       <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
 
-      <div className="mx-auto max-w-6xl px-6 py-20 md:px-10">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="mx-auto max-w-6xl px-6 py-12 sm:py-20 md:px-10">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr] md:gap-12">
+
           {/* Brand Column */}
           <div>
             <a
