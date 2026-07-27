@@ -3,13 +3,15 @@
 import { useState } from 'react'
 
 const links = [
-  { label: 'Home', href: '#home' },
-  { label: 'Specialists', href: '#specialists' },
-  { label: 'Team', href: '#team' },
-  { label: 'Services', href: '#services' },
-  { label: 'Technology', href: '#technology' },
-  { label: 'Results', href: '#results' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/#home' },
+  { label: 'Specialists', href: '/#specialists' },
+  { label: 'Team', href: '/#team' },
+  { label: 'Services', href: '/#services' },
+  { label: 'AI Advisor', href: '/#ai-advisor' },
+  { label: 'Reviews', href: '/reviews' },
+  { label: 'Technology', href: '/#technology' },
+  { label: 'Results', href: '/#results' },
+  { label: 'Admin Portal', href: '/admin' },
 ]
 
 export function SiteHeader({ onOpenBooking }: { onOpenBooking?: () => void }) {
@@ -19,7 +21,7 @@ export function SiteHeader({ onOpenBooking }: { onOpenBooking?: () => void }) {
     <>
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-5 md:px-10 bg-background/40 backdrop-blur-md border-b border-ivory/5">
         <a
-          href="#home"
+          href="/"
           className="font-serif text-lg tracking-[0.25em] text-ivory sm:text-xl sm:tracking-[0.35em] md:text-2xl"
         >
           IVORY
@@ -62,16 +64,16 @@ export function SiteHeader({ onOpenBooking }: { onOpenBooking?: () => void }) {
             Close
           </button>
         </div>
-        <nav className="flex flex-1 flex-col items-center justify-center gap-4 sm:gap-6 py-8">
+        <nav className="flex flex-1 flex-col items-center justify-center gap-4 sm:gap-6 py-8 overflow-y-auto">
           {links.map((link, i) => (
             <a
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className={`font-serif text-2xl text-ivory/80 transition-all duration-500 hover:italic hover:text-gold sm:text-3xl md:text-5xl ${
+              className={`font-serif text-2xl text-ivory/80 transition-all duration-500 hover:italic hover:text-gold sm:text-3xl md:text-4xl ${
                 open ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
               }`}
-              style={{ transitionDelay: open ? `${i * 70}ms` : '0ms' }}
+              style={{ transitionDelay: open ? `${i * 60}ms` : '0ms' }}
             >
               {link.label}
             </a>
@@ -94,4 +96,3 @@ export function SiteHeader({ onOpenBooking }: { onOpenBooking?: () => void }) {
     </>
   )
 }
-

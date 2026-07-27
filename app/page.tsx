@@ -6,6 +6,7 @@ import { CtaSection } from '@/components/cta-section'
 import { Hero } from '@/components/hero'
 import { Results } from '@/components/results'
 import { Services } from '@/components/services'
+import { TreatmentAdvisor } from '@/components/treatment-advisor'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { Specialists } from '@/components/specialists'
@@ -37,6 +38,7 @@ export default function Page() {
         <Specialists onOpenBooking={(doctor) => handleOpenBooking('', doctor)} />
         <TeamGrid />
         <Services onOpenBooking={(service) => handleOpenBooking(service)} />
+        <TreatmentAdvisor onOpenBooking={(service, doctor) => handleOpenBooking(service, doctor)} />
         <Technology />
         <Results />
         <Testimonials />

@@ -1,12 +1,12 @@
 const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'Specialists', href: '#specialists' },
-  { label: 'Team', href: '#team' },
-  { label: 'Services', href: '#services' },
-  { label: 'Technology', href: '#technology' },
-  { label: 'Results', href: '#results' },
-  { label: 'Testimonials', href: '#testimonials' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/#home' },
+  { label: 'Specialists', href: '/#specialists' },
+  { label: 'Services', href: '/#services' },
+  { label: 'AI Advisor', href: '/#ai-advisor' },
+  { label: 'Reviews Generator', href: '/reviews' },
+  { label: 'Admin Portal', href: '/admin' },
+  { label: 'Technology', href: '/#technology' },
+  { label: 'Results', href: '/#results' },
 ]
 
 const services = [
@@ -32,7 +32,7 @@ export function SiteFooter({ onOpenBooking }: { onOpenBooking?: () => void }) {
           {/* Brand Column */}
           <div>
             <a
-              href="#home"
+              href="/"
               className="font-serif text-2xl tracking-[0.4em] text-ivory"
             >
               IVORY
@@ -75,7 +75,7 @@ export function SiteFooter({ onOpenBooking }: { onOpenBooking?: () => void }) {
               {services.map((svc) => (
                 <li key={svc}>
                   <a
-                    href="#services"
+                    href="/#services"
                     className="text-xs text-ivory/50 transition-colors duration-200 hover:text-gold"
                   >
                     {svc}

@@ -11,6 +11,13 @@ import {
   type Appointment,
 } from '@/lib/storage'
 import {
+  getRecalls,
+  updateRecallStatus,
+  deleteRecall,
+  syncRecallsFromAppointments,
+  type PatientRecall,
+} from '@/lib/recall'
+import {
   Calendar,
   Users,
   CheckCircle,
@@ -27,13 +34,21 @@ import {
   Activity,
   ArrowLeft,
   Settings,
+  RotateCcw,
+  AlertTriangle,
+  MessageSquare,
 } from 'lucide-react'
 import Link from 'next/link'
 
 export default function AdminDashboard() {
   const [appointments, setAppointments] = useState<Appointment[]>([])
-  const [activeTab, setActiveTab] = useState<'overview' | 'appointments' | 'patients' | 'specialists' | 'services'>('overview')
+  const [recalls, setRecalls] = useState<PatientRecall[]>([])
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'appointments' | 'patients' | 'specialists' | 'services' | 'recalls'
+  >('overview')
+
   const [statusFilter, setStatusFilter] = useState<string>('All')
+  const [recallFilter, setRecallFilter] = useState<string>('All')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [showAddModal, setShowAddModal] = useState(false)
 
@@ -54,6 +69,7 @@ export default function AdminDashboard() {
 
   const refreshData = () => {
     setAppointments(getAppointments())
+    setRecalls(getRecalls())
   }
 
   useEffect(() => {
@@ -66,12 +82,25 @@ export default function AdminDashboard() {
   // Action handlers
   const handleStatusChange = (id: string, status: Appointment['status']) => {
     updateAppointmentStatus(id, status)
+    syncRecallsFromAppointments()
     refreshData()
   }
 
   const handleDelete = (id: string) => {
     if (confirm('Are you sure you want to remove this appointment record?')) {
       deleteAppointment(id)
+      refreshData()
+    }
+  }
+
+  const handleRecallStatusChange = (id: string, status: PatientRecall['status']) => {
+    updateRecallStatus(id, status)
+    refreshData()
+  }
+
+  const handleDeleteRecall = (id: string) => {
+    if (confirm('Are you sure you want to delete this patient recall schedule?')) {
+      deleteRecall(id)
       refreshData()
     }
   }
@@ -83,6 +112,7 @@ export default function AdminDashboard() {
       status: 'Confirmed',
       source: 'Concierge',
     })
+    syncRecallsFromAppointments()
     setShowAddModal(false)
     refreshData()
   }
@@ -98,10 +128,24 @@ export default function AdminDashboard() {
     return matchesStatus && matchesSearch
   })
 
+  // Filtered recalls
+  const filteredRecalls = recalls.filter((r) => {
+    const matchesStatus = recallFilter === 'All' || r.status === recallFilter
+    const matchesSearch =
+      r.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.patientEmail.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.treatment.toLowerCase().includes(searchQuery.toLowerCase())
+    return matchesStatus && matchesSearch
+  })
+
   // Stats calculation
   const totalCount = appointments.length
   const confirmedCount = appointments.filter((a) => a.status === 'Confirmed').length
   const pendingCount = appointments.filter((a) => a.status === 'Pending').length
+
+  const overdueRecallsCount = recalls.filter((r) => r.status === 'Overdue').length
+  const upcomingRecallsCount = recalls.filter((r) => r.status === 'Upcoming' || r.status === 'Due Soon').length
+
   const estimatedRevenue = appointments
     .filter((a) => a.status !== 'Cancelled')
     .reduce((sum, a) => {
@@ -131,6 +175,14 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-3">
+            <Link
+              href="/reviews"
+              className="flex items-center gap-1.5 rounded-full border border-gold/30 bg-background/60 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-ivory transition-all hover:border-gold hover:text-gold"
+            >
+              <MessageSquare className="h-3.5 w-3.5 text-gold" />
+              <span>Review Generator</span>
+            </Link>
+
             <button
               onClick={() => setShowAddModal(true)}
               className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-[10px] font-medium uppercase tracking-[0.2em] text-primary-foreground transition-all hover:brightness-110"
@@ -149,6 +201,7 @@ export default function AdminDashboard() {
           {[
             { id: 'overview', label: 'Overview & Stats', icon: Activity },
             { id: 'appointments', label: `Appointments (${appointments.length})`, icon: Calendar },
+            { id: 'recalls', label: `Patient Recalls (${recalls.length})`, icon: RotateCcw },
             { id: 'patients', label: 'Patients Directory', icon: Users },
             { id: 'specialists', label: 'Specialists & Schedule', icon: Stethoscope },
             { id: 'services', label: 'Services & Pricing', icon: Settings },
@@ -190,12 +243,12 @@ export default function AdminDashboard() {
 
               <div className="rounded-2xl border border-ivory/10 bg-card p-6 shadow-lg">
                 <div className="flex items-center justify-between text-muted-foreground">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-gold">Confirmed</span>
-                  <CheckCircle className="h-5 w-5 text-emerald-400" />
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-gold">Recall Pipeline</span>
+                  <RotateCcw className="h-5 w-5 text-amber-400" />
                 </div>
-                <p className="mt-3 font-serif text-4xl font-light text-ivory">{confirmedCount}</p>
+                <p className="mt-3 font-serif text-4xl font-light text-ivory">{upcomingRecallsCount}</p>
                 <p className="mt-1 text-[11px] text-ivory/60">
-                  {totalCount > 0 ? Math.round((confirmedCount / totalCount) * 100) : 0}% confirmation rate
+                  <span className="text-red-400 font-semibold">{overdueRecallsCount} Overdue</span> patients
                 </p>
               </div>
 
@@ -303,10 +356,9 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Tab 2: Full Appointments Manager */}
+        {/* Tab 2: Appointments Manager */}
         {activeTab === 'appointments' && (
           <div className="rounded-2xl border border-ivory/10 bg-card p-6 space-y-6">
-            {/* Filter & Search Controls */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -319,7 +371,6 @@ export default function AdminDashboard() {
                 />
               </div>
 
-              {/* Status Pill Filters */}
               <div className="flex flex-wrap gap-2 text-xs">
                 {['All', 'Confirmed', 'Pending', 'Completed', 'Cancelled'].map((st) => (
                   <button
@@ -337,7 +388,6 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            {/* Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -417,7 +467,172 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Tab 3: Patients Directory */}
+        {/* Tab 3: FEATURE 3 - PATIENT RECALL DASHBOARD */}
+        {activeTab === 'recalls' && (
+          <div className="space-y-6">
+            {/* Top Stat Cards */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-gold/30 bg-card p-5 shadow-lg">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-gold">Total Recall Records</span>
+                <p className="mt-2 font-serif text-3xl text-ivory">{recalls.length}</p>
+                <p className="mt-1 text-[10px] text-muted-foreground">Auto-calculated schedules</p>
+              </div>
+
+              <div className="rounded-2xl border border-red-500/30 bg-card p-5 shadow-lg">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-red-400">Overdue Patients</span>
+                <p className="mt-2 font-serif text-3xl text-red-400">{overdueRecallsCount}</p>
+                <p className="mt-1 text-[10px] text-red-400/70">Past cleaning/checkup date</p>
+              </div>
+
+              <div className="rounded-2xl border border-amber-500/30 bg-card p-5 shadow-lg">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-amber-400">Due Soon (30 Days)</span>
+                <p className="mt-2 font-serif text-3xl text-amber-400">
+                  {recalls.filter((r) => r.status === 'Due Soon').length}
+                </p>
+                <p className="mt-1 text-[10px] text-amber-400/70">Upcoming within 1 month</p>
+              </div>
+
+              <div className="rounded-2xl border border-emerald-500/30 bg-card p-5 shadow-lg">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-emerald-400">Completed Recalls</span>
+                <p className="mt-2 font-serif text-3xl text-emerald-400">
+                  {recalls.filter((r) => r.status === 'Completed').length}
+                </p>
+                <p className="mt-1 text-[10px] text-emerald-400/70">Serviced & updated</p>
+              </div>
+            </div>
+
+            {/* Recalls Filter & List */}
+            <div className="rounded-2xl border border-ivory/10 bg-card p-6 space-y-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="font-serif text-xl text-ivory">Patient Recall Schedule</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Automated 6-month cleaning & 12-month checkup tracker (LocalStorage)
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {['All', 'Overdue', 'Due Soon', 'Upcoming', 'Completed'].map((st) => (
+                    <button
+                      key={st}
+                      onClick={() => setRecallFilter(st)}
+                      className={`rounded-lg px-3 py-1.5 text-[10px] uppercase tracking-[0.15em] transition-all ${
+                        recallFilter === st
+                          ? 'border border-gold bg-gold/20 text-gold font-semibold'
+                          : 'border border-ivory/10 text-ivory/60 hover:text-ivory'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-ivory/10 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      <th className="py-3 px-3">Patient</th>
+                      <th className="py-3 px-3">Last Visit</th>
+                      <th className="py-3 px-3">Next Cleaning (6 Mo)</th>
+                      <th className="py-3 px-3">Next Checkup (12 Mo)</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ivory/5">
+                    {filteredRecalls.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-muted-foreground">
+                          No recall records found matching current filters.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredRecalls.map((r) => {
+                        const cleaningOverdue = r.cleaningDaysRemaining < 0
+                        const checkupOverdue = r.checkupDaysRemaining < 0
+                        return (
+                          <tr key={r.id} className="hover:bg-ivory/5">
+                            <td className="py-4 px-3">
+                              <p className="font-semibold text-ivory">{r.patientName}</p>
+                              <p className="text-[11px] text-muted-foreground">{r.patientEmail}</p>
+                              <p className="text-[10px] text-gold">{r.patientPhone}</p>
+                            </td>
+                            <td className="py-4 px-3 text-ivory/80">
+                              <p>{r.lastVisitDate}</p>
+                              <p className="text-[10px] text-muted-foreground">{r.treatment}</p>
+                            </td>
+                            <td className="py-4 px-3">
+                              <p className="text-ivory/90">{r.nextCleaningDate}</p>
+                              <span
+                                className={`inline-block mt-0.5 font-mono text-[10px] ${
+                                  cleaningOverdue ? 'text-red-400 font-bold' : 'text-emerald-400'
+                                }`}
+                              >
+                                {cleaningOverdue
+                                  ? `${Math.abs(r.cleaningDaysRemaining)} days overdue`
+                                  : `${r.cleaningDaysRemaining} days remaining`}
+                              </span>
+                            </td>
+                            <td className="py-4 px-3">
+                              <p className="text-ivory/90">{r.nextCheckupDate}</p>
+                              <span
+                                className={`inline-block mt-0.5 font-mono text-[10px] ${
+                                  checkupOverdue ? 'text-red-400 font-bold' : 'text-emerald-400'
+                                }`}
+                              >
+                                {checkupOverdue
+                                  ? `${Math.abs(r.checkupDaysRemaining)} days overdue`
+                                  : `${r.checkupDaysRemaining} days remaining`}
+                              </span>
+                            </td>
+                            <td className="py-4 px-3">
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.15em] ${
+                                  r.status === 'Overdue'
+                                    ? 'bg-red-500/10 text-red-400 border border-red-500/40'
+                                    : r.status === 'Due Soon'
+                                    ? 'bg-amber-500/10 text-amber-400 border border-amber-500/40'
+                                    : r.status === 'Completed'
+                                    ? 'bg-blue-500/10 text-blue-400 border border-blue-500/40'
+                                    : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/40'
+                                }`}
+                              >
+                                {r.status}
+                              </span>
+                            </td>
+                            <td className="py-4 px-3 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                {r.status !== 'Completed' && (
+                                  <button
+                                    onClick={() => handleRecallStatusChange(r.id, 'Completed')}
+                                    title="Mark Completed"
+                                    className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[9px] uppercase font-semibold text-emerald-400 hover:bg-emerald-500/20"
+                                  >
+                                    Mark Done
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => handleDeleteRecall(r.id)}
+                                  title="Delete Recall"
+                                  className="rounded-lg border border-red-500/30 bg-red-500/10 p-1.5 text-red-400 hover:bg-red-500/20"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Patients Directory */}
         {activeTab === 'patients' && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from(new Set(appointments.map((a) => a.patientEmail))).map((email) => {
@@ -455,7 +670,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Tab 4: Specialists & Schedule */}
+        {/* Tab 5: Specialists & Schedule */}
         {activeTab === 'specialists' && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {specialists.map((sp) => {
@@ -491,7 +706,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Tab 5: Services & Pricing */}
+        {/* Tab 6: Services & Pricing */}
         {activeTab === 'services' && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {services.map((s) => (
